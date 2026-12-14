@@ -1,0 +1,17 @@
+{
+  "name": "Dynamic Student OS",
+  "short_name": "Student OS",
+  "description": "Local-first college operating system: adaptive timetable, syllabus vault, online ML habit engine, hostel IOU ledger, and hackathon radar.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F5F0E8",
+  "theme_color": "#B23A2E",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "name": "Student OS — 01 Google Calendar & Escalating Exam Reminders (14d / 7d / 48h)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "student-os-exam-reminders",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "b1f2c001-0001-4000-8000-000000000001",
+      "name": "Exam Event & Reminder Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 260],
+      "webhookId": "student-os-exam-reminders"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * *"
+            }
+          ]
+        }
+      },
+      "id": "b1f2c001-0002-4000-8000-000000000002",
+      "name": "Daily 08:00 Reminder Sweep Cron",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 460]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8000/api/integrations/n8n/dispatch-exam-reminders",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "={{ $env.N8N_INGEST_API_KEY || 'student_os_local_ingest_secret' }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b1f2c001-0003-4000-8000-000000000003",
+      "name": "Trigger Student OS Escalating Check",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 460]
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body || $input.first().json;\nconst data = body.data || body;\nconst tier = data.reminder_tier || 'event_sync';\nconst urgencyMap = {\n  '48_hours': 'CRITICAL (48h Warning — Activate Exam Crunch Mode!)',\n  '7_days': 'HIGH (7 Days Left — Prioritize High-PYQ Units)',\n  '14_days': 'HEADS-UP (14 Days Left — Check Syllabus Readiness)',\n  'event_sync': 'CALENDAR UPDATE'\n};\nreturn [{\n  json: {\n    subject: `[Student OS] ${urgencyMap[tier] || tier}: ${data.title || 'Academic Event'}`,\n    tier,\n    event_title: data.title,\n    subject_code: data.subject_code,\n    event_date: data.event_date,\n    days_remaining: data.days_remaining,\n    message: `${data.title} (${data.subject_code || 'General'}) is scheduled on ${data.event_date} (${data.days_remaining ?? '?'} days remaining).`\n  }\n}];"
+      },
+      "id": "b1f2c001-0004-4000-8000-000000000004",
+      "name": "Format Escalating Tier Alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [520, 260]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8000/api/integrations/google-calendar/sync",
+        "options": {}
+      },
+      "id": "b1f2c001-0005-4000-8000-000000000005",
+      "name": "Ensure Student OS Google Calendar Synced",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [800, 260]
+    }
+  ],
+  "connections": {
+    "Exam Event & Reminder Webhook": {
+      "main": [
+        [
+          {
+            "node": "Format Escalating Tier Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daily 08:00 Reminder Sweep Cron": {
+      "main": [
+        [
+          {
+            "node": "Trigger Student OS Escalating Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Escalating Tier Alert": {
+      "main": [
+        [
+          {
+            "node": "Ensure Student OS Google Calendar Synced",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": ["student-os", "google-calendar", "exam-crunch"]
+}

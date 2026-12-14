@@ -1,0 +1,130 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-canvas: #F5F0E8;
+  --bg-paper: #FAF7F2;
+  --bg-subtle: #EDE6DA;
+  --text-ink: #1F1D1A;
+  --text-muted: #5E584F;
+  --border-line: #DDD5C7;
+
+  --accent-primary: #B23A2E;
+  --accent-hover: #932D23;
+  --accent-soft: #F6E6E4;
+
+  --sage-text: #275E43;
+  --sage-bg: #E1EFE7;
+
+  --amber-text: #8A4F0E;
+  --amber-bg: #F6EBDA;
+
+  --crimson-text: #9C2626;
+  --crimson-bg: #F6E2E2;
+}
+
+.dark {
+  --bg-canvas: #151412;
+  --bg-paper: #1E1C19;
+  --bg-subtle: #282521;
+  --text-ink: #F3EDE2;
+  --text-muted: #A79F93;
+  --border-line: #34302A;
+
+  --accent-primary: #D45A4D;
+  --accent-hover: #E06C60;
+  --accent-soft: #36201D;
+
+  --sage-text: #7CD4A6;
+  --sage-bg: #1A3327;
+
+  --amber-text: #F2B96B;
+  --amber-bg: #362815;
+
+  --crimson-text: #F58989;
+  --crimson-bg: #381C1C;
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-ink);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  -webkit-font-smoothing: antialiased;
+}
+
+.md-preview h1 {
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border-line);
+  padding-bottom: 0.25rem;
+}
+
+.md-preview h2 {
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin-top: 0.85rem;
+  margin-bottom: 0.35rem;
+}
+
+.md-preview h3 {
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin-top: 0.65rem;
+}
+
+.md-preview ul {
+  list-style-type: disc;
+  padding-left: 1.25rem;
+  margin: 0.35rem 0;
+}
+
+.md-preview ol {
+  list-style-type: decimal;
+  padding-left: 1.25rem;
+  margin: 0.35rem 0;
+}
+
+.md-preview li {
+  margin: 0.2rem 0;
+}
+
+.md-preview code {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.82em;
+  background-color: var(--bg-subtle);
+  padding: 0.1rem 0.3rem;
+  border-radius: 0.25rem;
+}
+
+.md-preview pre {
+  background-color: var(--bg-subtle);
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  overflow-x: auto;
+  margin: 0.5rem 0;
+}
+
+.md-preview blockquote {
+  border-left: 3px solid var(--accent-primary);
+  padding-left: 0.75rem;
+  color: var(--text-muted);
+  margin: 0.5rem 0;
+}
+
+.md-preview table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.5rem 0;
+  font-size: 0.85rem;
+}
+
+.md-preview th,
+.md-preview td {
+  border: 1px solid var(--border-line);
+  padding: 0.35rem 0.5rem;
+  text-align: left;
+}

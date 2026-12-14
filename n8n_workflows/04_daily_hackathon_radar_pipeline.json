@@ -1,0 +1,99 @@
+{
+  "name": "Student OS — 04 Daily Hackathon Radar Polling & Alert Pipeline",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * *"
+            }
+          ]
+        }
+      },
+      "id": "b1f2c004-0001-4000-8000-000000000001",
+      "name": "Daily 09:00 Hackathon Poll Cron",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 260]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Normalize feed items from Devfolio / Unstop / MLH RSS or API sources before pushing to Student OS\nconst items = $input.all().map((entry, idx) => {\n  const d = entry.json;\n  return {\n    external_id: d.external_id || `n8n-poll-${Date.now()}-${idx}`,\n    title: d.title || 'Campus AI Systems Hackathon',\n    source_platform: d.source_platform || 'devfolio',\n    url: d.url || 'https://devfolio.co/hackathons',\n    description: d.description || 'Build local-first AI agents, systems tools, and developer infrastructure.',\n    themes: d.themes || ['AI/ML', 'Systems', 'Developer Tools'],\n    mode: d.mode || 'online',\n    city: d.city || null,\n    lat: d.lat || null,\n    lng: d.lng || null,\n    registration_deadline: d.registration_deadline || null,\n    start_date: d.start_date || new Date(Date.now() + 16 * 86400000).toISOString().slice(0, 10),\n    end_date: d.end_date || new Date(Date.now() + 18 * 86400000).toISOString().slice(0, 10)\n  };\n});\nreturn [{ json: { hackathons: items } }];"
+      },
+      "id": "b1f2c004-0002-4000-8000-000000000002",
+      "name": "Normalize Hackathon Feed Payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [480, 260]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8000/api/hackathons/ingest",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "={{ $env.N8N_INGEST_API_KEY || 'student_os_local_ingest_secret' }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "b1f2c004-0003-4000-8000-000000000003",
+      "name": "Push to Student OS /api/hackathons/ingest",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [760, 260]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "student-os-hackathon-alerts",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "b1f2c004-0004-4000-8000-000000000004",
+      "name": "Inbound Registration & Deadline Alert Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 460],
+      "webhookId": "student-os-hackathon-alerts"
+    }
+  ],
+  "connections": {
+    "Daily 09:00 Hackathon Poll Cron": {
+      "main": [
+        [
+          {
+            "node": "Normalize Hackathon Feed Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Hackathon Feed Payload": {
+      "main": [
+        [
+          {
+            "node": "Push to Student OS /api/hackathons/ingest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": ["student-os", "hackathon-radar"]
+}

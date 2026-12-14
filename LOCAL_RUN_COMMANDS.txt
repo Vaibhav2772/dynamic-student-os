@@ -1,0 +1,36 @@
+================================================================================
+DYNAMIC STUDENT OS — LOCAL RUN COMMANDS
+================================================================================
+
+1. START BACKEND (FastAPI + Uvicorn on http://127.0.0.1:8000)
+--------------------------------------------------------------------------------
+cd C:\Users\vaibh\.gemini\antigravity\scratch\dynamic_student_os\backend
+uv run uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+
+
+2. START FRONTEND (Next.js Dev Server on http://localhost:3000)
+--------------------------------------------------------------------------------
+(Open a second terminal)
+cd C:\Users\vaibh\.gemini\antigravity\scratch\dynamic_student_os\frontend
+npm run dev
+
+
+3. OPTIONAL: RUN BACKEND TESTS
+--------------------------------------------------------------------------------
+cd C:\Users\vaibh\.gemini\antigravity\scratch\dynamic_student_os\backend
+uv run pytest -v
+
+
+4. OPTIONAL: FRONTEND TYPECHECK & PRODUCTION BUILD
+--------------------------------------------------------------------------------
+cd C:\Users\vaibh\.gemini\antigravity\scratch\dynamic_student_os\frontend
+npm run typecheck
+npm run build
+
+
+5. USEFUL LOCAL URLS
+--------------------------------------------------------------------------------
+Frontend App:   http://localhost:3000
+Backend API:    http://127.0.0.1:8000
+API Docs:       http://127.0.0.1:8000/docs
+Health Check:   http://127.0.0.1:8000/api/health

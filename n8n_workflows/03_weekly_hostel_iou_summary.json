@@ -1,0 +1,98 @@
+{
+  "name": "Student OS — 03 Weekly Hostel IOU Balance Summary",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 20 * * 0"
+            }
+          ]
+        }
+      },
+      "id": "b1f2c003-0001-4000-8000-000000000001",
+      "name": "Sunday 20:00 Weekly Settlement Cron",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 280]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "student-os-weekly-iou",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "b1f2c003-0002-4000-8000-000000000002",
+      "name": "Inbound Weekly IOU Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 460],
+      "webhookId": "student-os-weekly-iou"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "http://localhost:8000/api/ledger/summary",
+        "options": {}
+      },
+      "id": "b1f2c003-0003-4000-8000-000000000003",
+      "name": "Fetch Hostel Net IOU Balances",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 280]
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json;\nconst payload = (raw.body && raw.body.data) || raw;\nconst contacts = payload.contacts || [];\nconst owedToMe = contacts.filter(c => c.net_balance_inr > 0);\nconst iOwe = contacts.filter(c => c.net_balance_inr < 0);\nconst lines = [\n  '=== Weekly Hostel IOU & Split Summary ===',\n  `Total Owed to You: ₹${payload.total_they_owe_inr ?? 0}`,\n  `Total You Owe: ₹${payload.total_i_owe_inr ?? 0}`,\n  '',\n  'Friends Who Owe You:',\n  ...owedToMe.map(c => `  • ${c.name}: +₹${c.net_balance_inr.toFixed(2)}`),\n  '',\n  'Friends You Need to Settle With:',\n  ...iOwe.map(c => `  • ${c.name}: -₹${Math.abs(c.net_balance_inr).toFixed(2)}`)\n];\nreturn [{ json: { summary_text: lines.join('\\n'), owed_to_me_count: owedToMe.length, i_owe_count: iOwe.length } }];"
+      },
+      "id": "b1f2c003-0004-4000-8000-000000000004",
+      "name": "Format WhatsApp / Email Settlement Card",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [760, 360]
+    }
+  ],
+  "connections": {
+    "Sunday 20:00 Weekly Settlement Cron": {
+      "main": [
+        [
+          {
+            "node": "Fetch Hostel Net IOU Balances",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Hostel Net IOU Balances": {
+      "main": [
+        [
+          {
+            "node": "Format WhatsApp / Email Settlement Card",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Inbound Weekly IOU Webhook": {
+      "main": [
+        [
+          {
+            "node": "Format WhatsApp / Email Settlement Card",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": ["student-os", "hostel-iou", "upi-ledger"]
+}

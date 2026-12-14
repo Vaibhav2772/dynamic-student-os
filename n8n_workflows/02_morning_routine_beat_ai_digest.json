@@ -1,0 +1,107 @@
+{
+  "name": "Student OS — 02 Morning Routine & Beat the AI Holiday Challenge Digest",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "30 7 * * *"
+            }
+          ]
+        }
+      },
+      "id": "b1f2c002-0001-4000-8000-000000000001",
+      "name": "Morning 07:30 Cron",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 280]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "student-os-morning-digest",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "b1f2c002-0002-4000-8000-000000000002",
+      "name": "Inbound Morning Digest Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 460],
+      "webhookId": "student-os-morning-digest"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:8000/api/integrations/n8n/morning-digest",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "={{ $env.N8N_INGEST_API_KEY || 'student_os_local_ingest_secret' }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b1f2c002-0003-4000-8000-000000000003",
+      "name": "Fetch Adaptive Routine & Beat-AI Target",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 280]
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json;\nconst d = raw.digest || (raw.body && raw.body.data) || raw;\nconst blocks = (d.top_blocks || []).map(b => `• ${b.time} [${b.type.toUpperCase()}] ${b.title}`).join('\\n');\nconst modeBanner = d.is_holiday || d.scheduled_class_hours === 0\n  ? '🏆 HOLIDAY / FREE DAY — BEAT THE AI DEEP-WORK CHALLENGE ACTIVE!'\n  : `📚 ${d.day_weight} Campus Day (${d.scheduled_class_hours}h classes, ${d.planned_study_hours}h study)`;\nreturn [{\n  json: {\n    headline: `[Student OS] ${d.day_name} (${d.date}) · Wake-Up ${d.recommended_wake_up_time}`,\n    banner: modeBanner,\n    crunch_warnings: d.crunch_alerts || [],\n    formatted_digest: `${modeBanner}\\nWake-Up Anchor: ${d.recommended_wake_up_time}\\n\\nToday's Blocks:\\n${blocks}`\n  }\n}];"
+      },
+      "id": "b1f2c002-0004-4000-8000-000000000004",
+      "name": "Compose Morning & Beat-the-AI Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [760, 360]
+    }
+  ],
+  "connections": {
+    "Morning 07:30 Cron": {
+      "main": [
+        [
+          {
+            "node": "Fetch Adaptive Routine & Beat-AI Target",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Adaptive Routine & Beat-AI Target": {
+      "main": [
+        [
+          {
+            "node": "Compose Morning & Beat-the-AI Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Inbound Morning Digest Webhook": {
+      "main": [
+        [
+          {
+            "node": "Compose Morning & Beat-the-AI Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": ["student-os", "morning-routine", "beat-the-ai"]
+}
