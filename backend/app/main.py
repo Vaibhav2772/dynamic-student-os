@@ -48,17 +48,17 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
 
-    allowed_origins = list(
-        {
-            "http://localhost:3000",
-            "http://127.0.0.1:3000",
-            settings.frontend_origin,
-        }
-    )
+    raw_origins = [
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+        *[o.strip().rstrip("/") for o in settings.frontend_origin.split(",") if o.strip()],
+    ]
+    allowed_origins = list(dict.fromkeys(raw_origins))
 
     app.add_middleware(
         CORSMiddleware,
         allow_origins=allowed_origins,
+        allow_origin_regex=r"^https://.*\.vercel\.app$",
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],

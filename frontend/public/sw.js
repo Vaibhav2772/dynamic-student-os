@@ -23,23 +23,20 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
 
   const url = new URL(req.url);
-  // Network-first for API requests; cache-first fallback for same-origin app shell
-  if (url.pathname.startsWith("/api/")) {
-    event.respondWith(
-      fetch(req).catch(() => caches.match(req))
-    );
+  // Let cross-origin API calls pass through directly to the browser (Dexie handles offline sync)
+  if (url.origin !== self.location.origin || url.pathname.startsWith("/api/")) {
     return;
   }
 
-  if (url.origin === self.location.origin) {
-    event.respondWith(
-      fetch(req)
-        .then((res) => {
+  event.respondWith(
+    fetch(req)
+      .then((res) => {
+        if (res.ok) {
           const clone = res.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(req, clone)).catch(() => undefined);
-          return res;
-        })
-        .catch(() => caches.match(req))
-    );
-  }
+        }
+        return res;
+      })
+      .catch(async () => (await caches.match(req)) || Response.error())
+  );
 });
